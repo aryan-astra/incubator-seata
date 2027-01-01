@@ -314,8 +314,7 @@ class NettyRemotingBehaviorTest {
         rpcMessage.setBody(request);
 
         nettyRemoting.processMessage(ctx, rpcMessage);
-
-        Thread.sleep(100);
+        awaitMessageProcessing();
 
         verify(processor, times(1)).process(any(ChannelHandlerContext.class), any(RpcMessage.class));
     }
@@ -372,8 +371,7 @@ class NettyRemotingBehaviorTest {
         rpcMessage.setBody(request);
 
         nettyRemoting.processMessage(ctx, rpcMessage);
-
-        Thread.sleep(100);
+        awaitMessageProcessing();
 
         verify(processor, times(1)).process(any(ChannelHandlerContext.class), any(RpcMessage.class));
     }
@@ -524,6 +522,11 @@ class NettyRemotingBehaviorTest {
         Thread.sleep(4000);
 
         assertEquals(0, nettyRemoting.getFutures().size());
+    }
+
+    private void awaitMessageProcessing() throws Exception {
+        // The single worker processes this marker after the previously queued message.
+        messageExecutor.submit(() -> {}).get(5, TimeUnit.SECONDS);
     }
 
     static class TestNettyRemoting extends AbstractNettyRemoting {
