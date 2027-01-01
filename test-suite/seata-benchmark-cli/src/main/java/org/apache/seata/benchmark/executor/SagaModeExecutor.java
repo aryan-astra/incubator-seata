@@ -371,7 +371,8 @@ public class SagaModeExecutor implements TransactionExecutor {
 
                 boolean restrictFailureStep =
                         sagaFailStep != null && !sagaFailStep.trim().isEmpty();
-                int serviceRollbackPct = restrictFailureStep
+                // Splitting 100% across steps would still allow a transaction to commit.
+                int serviceRollbackPct = restrictFailureStep || rollbackPercentage == 100
                         ? rollbackPercentage
                         : (rollbackPercentage > 0 ? Math.max(1, rollbackPercentage / 3) : 0);
 
